@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Video Studio Project</title>
+  <style>
+    :root {
+      /* Brand colours - EDIT THESE */
+      --brand-primary: #2563eb;
+      --brand-secondary: #0ea5e9;
+      --brand-accent: #f59e0b;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-dark); color: var(--text-primary); }
+
+    /* Root composition - holds scene hosts */
+    #root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    .scene-host {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    /* Safe zones */
+    .safe-action { outline: 2px dashed rgba(37,99,235,0.3); pointer-events: none; position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; }
+    .safe-title { outline: 2px dashed rgba(14,165,233,0.3); pointer-events: none; position: absolute; top: 10%; left: 10%; width: 80%; height: 80%; }
+
+    /* Audio elements */
+    audio { display: none; }
+
+    /* Clip base styles */
+    .clip { position: absolute; will-change: transform, opacity; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="root" data-composition-id="root" data-duration="30" data-fps="30">
+    <!-- Safe zone guides (Studio draws these, but helpful for reference) -->
+    <div class="safe-action" data-layout-allow-overflow></div>
+    <div class="safe-title" data-layout-allow-overflow></div>
+
+    <!-- SCENE HOSTS - one per composition -->
+    <!-- Each scene loads its own timeline via window.__timelines["scene-id"] -->
+
+    <!-- Scene 1: Hook/Intro (0-3s) -->
+    <div class="scene-host" id="scene-hook" data-composition-id="hook" data-track-kind="graphics"></div>
+
+    <!-- Scene 2: Main Content (3-20s) -->
+    <div class="scene-host" id="scene-main" data-composition-id="main" data-track-kind="graphics"></div>
+
+    <!-- Scene 3: CTA/Outro (20-30s) -->
+    <div class="scene-host" id="scene-cta" data-composition-id="cta" data-track-kind="graphics"></div>
+
+    <!-- Captions track -->
+    <div class="scene-host" id="scene-captions" data-composition-id="captions" data-track-kind="captions"></div>
+
+    <!-- Audio: Narration -->
+    <audio id="audio-narration" src="assets/audio/narration.wav" data-has-audio="true"></audio>
+
+    <!-- Audio: Background music -->
+    <audio id="audio-music" src="assets/audio/music.mp3" data-has-audio="true" loop></audio>
+
+    <!-- Audio: SFX -->
+    <audio id="audio-sfx" src="assets/audio/sfx.mp3" data-has-audio="true"></audio>
+  </div>
+
+  <!-- GSAP (bundled by HyperFrames) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <!-- Scene compositions loaded as modules -->
+  <script type="module">
+    import { initHook } from './compositions/hook.js';
+    import { initMain } from './compositions/main.js';
+    import { initCta } from './compositions/cta.js';
+    import { initCaptions } from './compositions/captions.js';
+
+    // Initialize each scene's timeline
+    initHook();
+    initMain();
+    initCta();
+    initCaptions();
+  </script>
+</body>
+</html>

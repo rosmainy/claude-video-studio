@@ -1,0 +1,6 @@
+{
+  "model": "tts-1",
+  "voice": "alloy",
+  "input": "Top 3 skills untuk cipta video dengan Claude. Semua percuma, open source, dan plug terus ke Claude Code. Nombor satu: FFmpeg Skill — editor video penuh dalam Claude. Dia potong, tambah caption, reframe untuk Shorts, semak kerja sendiri. Nombor dua: Design to Motion — tukar reka bentuk datar jadi animated MP4. Nombor tiga: Voice Studio — 88 ribu bintang GitHub, klon suara dan dub video. Editor, motion designer, voice actor — tiga skill, zero ringgit. Mulakan bina video hari ini — link di description. Dibina dengan HyperFrames, Claude Code, dan VoiceStudio.",
+  "response_format": "wav"
+}
