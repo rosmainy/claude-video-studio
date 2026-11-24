@@ -139,3 +139,39 @@ Change `data-duration` on `#root` in `index.html` and update scene timings in `S
 - [VoiceStudio](https://github.com/debpalash/VoiceStudio)
 - [claude-video](https://github.com/bradautomates/claude-video)
 - [Claude Code](https://claude.com/claude-code)
+## Lemo-Opuscar Integration
+
+**100 film styles** available via `/lemo-opuscar` skill.
+
+### Usage
+```bash
+# Setup (one-time)
+cd /c/Users/rosma/lemo-opuscar
+npm install
+
+# Use skill
+/lemo-opuscar "Buat video gaya watercolor tentang AI"
+/lemo-opuscar "List all styles"
+/lemo-opuscar "Style cel-anime-80s untuk explainer 30s"
+```
+
+### Styles Catalog
+See `/c/Users/rosma/lemo-opuscar/styles/` or run `/lemo-opuscar` for interactive style selection.
+
+### Integration with HyperFrames
+1. Generate base composition with lemo-opuscar
+2. Import to claude-video-studio compositions/
+3. Add narration (VoiceStudio), captions, branding
+4. Render via HyperFrames
+
+### Style Examples for Shorts/Reels
+| Style | Best For |
+|-------|----------|
+| `cel-anime-80s` | Nostalgic tech explainers |
+| `watercolor` | Soft educational content |
+| `whiteboard` | Tutorial/whiteboard explainer |
+| `stick-explainer` | Simple concept explanation |
+| `dataviz` | Data-driven content |
+| `lowpoly-island` | 3D environment showcase |
+| `kino-montage` | Cinematic storytelling |
+| `silent-film` | Vintage/retro appeal |
