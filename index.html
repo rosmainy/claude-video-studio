@@ -15,6 +15,13 @@
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
+
+      /* Watercolor theme palette */
+      --wp-paper: #f8f1e5;
+      --wp-brown: #8b5a2b;
+      --wp-blue: #4a7c9b;
+      --wp-green: #5a7c5a;
+      --wp-red: #a05252;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,16 +51,33 @@
 
     /* Clip base styles */
     .clip { position: absolute; will-change: transform, opacity; }
+
+    /* Watercolor-style brush stroke effect */
+    .brush-stroke {
+      position: absolute;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), transparent 70%);
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    /* Watercolor wash overlay */
+    .watercolor-wash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--wp-paper) 0%, #e6d8c3 50%, var(--wp-paper) 100%);
+      opacity: 0.3;
+      pointer-events: none;
+    }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div id="root" data-composition-id="root" data-duration="30" data-fps="30">
+  <div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="30" data-fps="30" data-theme="watercolor">
     <!-- Safe zone guides (Studio draws these, but helpful for reference) -->
-    <div class="safe-action" data-layout-allow-overflow></div>
-    <div class="safe-title" data-layout-allow-overflow></div>
+    <div class="safe-action" data-layout-allow-overflow=""></div>
+    <div class="safe-title" data-layout-allow-overflow=""></div>
 
     <!-- SCENE HOSTS - one per composition -->
     <!-- Each scene loads its own timeline via window.__timelines["scene-id"] -->
@@ -71,14 +95,14 @@
     <div class="scene-host" id="scene-captions" data-composition-id="captions" data-track-kind="captions"></div>
 
     <!-- Audio: Narration -->
-    <audio id="audio-narration" src="assets/audio/narration.wav" data-has-audio="true"></audio>
+    <audio id="audio-narration" src="assets/audio/narration.wav" data-start="0" data-duration="28" data-has-audio="true"></audio>
 
     <!-- Audio: Background music -->
-    <audio id="audio-music" src="assets/audio/music.mp3" data-has-audio="true" loop></audio>
+    <audio id="audio-music" src="assets/audio/music.mp3" data-start="0" data-duration="30" data-has-audio="true" loop></audio>
 
     <!-- Audio: SFX -->
-    <audio id="audio-sfx" src="assets/audio/sfx.mp3" data-has-audio="true"></audio>
-  </div>
+    <audio id="audio-sfx" src="assets/audio/sfx.mp3" data-start="0" data-duration="30" data-has-audio="true"></audio>
+  <div style="position: absolute; left: 0px; top: 0px; width: 1920px; height: 1080px; z-index: 1" data-height="1080" data-width="1920" data-track-index="1" data-playback-start="0" data-duration="10" data-start="0" data-composition-src="scenes/cta-silent/index.html" data-composition-id="cta-silent" data-hf-id="hf-b98f388b-e682-43d1-8c6e-78a7ce5e13e4" class="clip" id="cta-silent"></div></div>
 
   <!-- GSAP (bundled by HyperFrames) -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -86,16 +110,24 @@
 
   <!-- Scene compositions loaded as modules -->
   <script type="module">
-    import { initHook } from './compositions/hook.js';
-    import { initMain } from './compositions/main.js';
-    import { initCta } from './compositions/cta.js';
-    import { initCaptions } from './compositions/captions.js';
+    import { initHook, timelineHook } from './compositions/hook.js';
+    import { initMain, timelineMain } from './compositions/main.js';
+    import { initCta, timelineCta } from './compositions/cta.js';
+    import { initCaptions, timelineCaptions } from './compositions/captions.js';
 
     // Initialize each scene's timeline
     initHook();
     initMain();
     initCta();
     initCaptions();
+
+    // Register timelines on window.__timelines for HyperFrames coordination
+    // This allows HyperFrames to know about composition timelines
+    window.__timelines = window.__timelines || {};
+    window.__timelines['hook'] = timelineHook;
+    window.__timelines['main'] = timelineMain;
+    window.__timelines['cta'] = timelineCta;
+    window.__timelines['captions'] = timelineCaptions;
   </script>
 </body>
 </html>

@@ -3,6 +3,8 @@
  * Purpose: Present the 3 skills with visuals
  */
 
+let timelineMain = null;
+
 export function initMain() {
   const host = document.getElementById('scene-main');
   if (!host) return;
@@ -78,10 +80,19 @@ export function initMain() {
     </template>
   `;
 
-  const root = host.querySelector('#root');
   const template = host.querySelector('template');
-  const clone = template.content.cloneNode(true);
-  root.appendChild(clone);
+  const fragment = template.content;
+
+  // Clone the fragment contents into the host
+  const clone = document.importNode(fragment, true);
+  host.appendChild(clone);
+
+  // Now find the root element
+  const root = host.querySelector('#root');
+  if (!root) {
+    console.error('Root element not found in template for main scene');
+    return;
+  }
 
   const tl = gsap.timeline({ paused: true });
 
@@ -152,4 +163,10 @@ export function initMain() {
 
   window.__timelines = window.__timelines || {};
   window.__timelines['main'] = tl;
+
+  timelineMain = tl;
+
+  return tl;
 }
+
+export { timelineMain };

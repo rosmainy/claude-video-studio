@@ -3,6 +3,8 @@
  * Purpose: Grab attention, establish topic
  */
 
+let timelineHook = null;
+
 export function initHook() {
   const host = document.getElementById('scene-hook');
   if (!host) return;
@@ -34,10 +36,20 @@ export function initHook() {
     </template>
   `;
 
-  const root = host.querySelector('#root');
   const template = host.querySelector('template');
-  const clone = template.content.cloneNode(true);
-  root.appendChild(clone);
+  const fragment = template.content;
+
+  // Clone the fragment contents into the host
+  // Using importNode to properly clone DocumentFragment contents
+  const clone = document.importNode(fragment, true);
+  host.appendChild(clone);
+
+  // Now find the root element
+  const root = host.querySelector('#root');
+  if (!root) {
+    console.error('Root element not found in template for hook scene');
+    return;
+  }
 
   // GSAP Timeline for hook scene
   const tl = gsap.timeline({ paused: true });
@@ -89,4 +101,10 @@ export function initHook() {
   // Register timeline
   window.__timelines = window.__timelines || {};
   window.__timelines['hook'] = tl;
+
+  timelineHook = tl;
+
+  return tl;
 }
+
+export { timelineHook };

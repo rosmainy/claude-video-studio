@@ -3,6 +3,8 @@
  * Purpose: Call to action, branding
  */
 
+let timelineCta = null;
+
 export function initCta() {
   const host = document.getElementById('scene-cta');
   if (!host) return;
@@ -70,10 +72,19 @@ export function initCta() {
     </template>
   `;
 
-  const root = host.querySelector('#root');
   const template = host.querySelector('template');
-  const clone = template.content.cloneNode(true);
-  root.appendChild(clone);
+  const fragment = template.content;
+
+  // Clone the fragment contents into the host
+  const clone = document.importNode(fragment, true);
+  host.appendChild(clone);
+
+  // Now find the root element
+  const root = host.querySelector('#root');
+  if (!root) {
+    console.error('Root element not found in template for CTA scene');
+    return;
+  }
 
   const tl = gsap.timeline({ paused: true });
 
@@ -131,4 +142,10 @@ export function initCta() {
 
   window.__timelines = window.__timelines || {};
   window.__timelines['cta'] = tl;
+
+  timelineCta = tl;
+
+  return tl;
 }
+
+export { timelineCta };

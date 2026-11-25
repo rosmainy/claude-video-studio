@@ -1,0 +1,12 @@
+# HyperFrames tooling artifacts — regenerable by `npx hyperframes snapshot`
+.hyperframes/
+.thumbnails/
+
+# Render output
+output/
+
+# yt-dlp metadata dump of a reference video (23 MB), not project source
+output.json
+
+# Dependencies
+node_modules/

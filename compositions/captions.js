@@ -3,6 +3,8 @@
  * Purpose: Synchronized captions for narration
  */
 
+let timelineCaptions = null;
+
 export function initCaptions() {
   const host = document.getElementById('scene-captions');
   if (!host) return;
@@ -54,10 +56,19 @@ export function initCaptions() {
     </template>
   `;
 
-  const root = host.querySelector('#root');
   const template = host.querySelector('template');
-  const clone = template.content.cloneNode(true);
-  root.appendChild(clone);
+  const fragment = template.content;
+
+  // Clone the fragment contents into the host
+  const clone = document.importNode(fragment, true);
+  host.appendChild(clone);
+
+  // Now find the root element
+  const root = host.querySelector('#root');
+  if (!root) {
+    console.error('Root element not found in template for captions scene');
+    return;
+  }
 
   const tl = gsap.timeline({ paused: true });
 
@@ -78,4 +89,10 @@ export function initCaptions() {
 
   window.__timelines = window.__timelines || {};
   window.__timelines['captions'] = tl;
+
+  timelineCaptions = tl;
+
+  return tl;
 }
+
+export { timelineCaptions };

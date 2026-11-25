@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main - Whiteboard</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --brand-primary: #2563eb;
+      --brand-accent: #f59e0b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-dark); color: var(--text-primary); }
+    #root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+    .scene-host { position: absolute; inset: 0; overflow: hidden; }
+    .main-bg { position: absolute; inset: 0; background: var(--bg-dark); }
+    .skill-card { position: absolute; width: 520px; height: 720px; background: var(--bg-card); border: 1px solid rgba(148,163,184,0.1); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .bg-card { background: var(--bg-card); }
+    .skill-number { font-size: 120px; font-weight: 800; color: var(--brand-primary); opacity: 0.15; line-height: 1; margin-bottom: -40px; }
+    .skill-icon { width: 100px; height: 100px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 48px; margin-bottom: 24px; }
+    .skill-icon.ffmpeg { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .skill-icon.design { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+    .skill-icon.voice { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+    .skill-title { font-size: 36px; font-weight: 700; margin-bottom: 12px; }
+    .skill-desc { font-size: 20px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 32px; }
+    .skill-features { list-style: none; display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .skill-features li { font-size: 18px; color: var(--text-primary); display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,0.1); }
+    .skill-features li:last-child { border-bottom: none; }
+    .skill-features .check { width: 24px; height: 24px; border-radius: 6px; background: var(--brand-primary); display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; flex-shrink: 0; }
+    .skill-tag { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--text-muted); }
+    .skill-tag.free { color: var(--brand-accent); font-weight: 600; }
+    .clip { position: absolute; will-change: transform, opacity; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="root" data-composition-id="main-whiteboard" data-width="1920" data-height="1080" data-duration="17" data-fps="30" data-theme="whiteboard"></div>
+  <div class="scene-host" id="scene-main-whiteboard" data-track-kind="graphics"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script type="module">
+    import { initMain } from '../../compositions/main.js';
+    initMain();
+  </script>
+</body>
+</html>
