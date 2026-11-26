@@ -14,5 +14,8 @@ node_modules/
 # Animation-skills clone (source of the installed skills; re-clonable) and its kit deps
 claude-animation-skills/
 
+# claude-watch clone (installed as the watch-editor skill)
+claude-watch/
+
 # Throwaway verification renders and download helper scripts
 .verify/

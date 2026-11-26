@@ -81,3 +81,27 @@ python "$env:USERPROFILE\.claude\skills\graph\build.py" .\spec.json
 
 Output lands next to the spec file: `<name>.mp4` plus `<name>.sheet.jpg`
 (contact sheet with the Instagram safe area marked in red).
+
+## Second skill bundle: claude-watch → installed as `watch-editor`
+
+The machine already had a **different** `watch` skill at `~/.claude/skills/watch`
+(v0.3.2 — Gemini engine + local WhisperX + scene-change frames, no git repo).
+`taoufik123-collab/claude-watch` is a separate lineage (v2: hook microscope,
+pacing metrics, structured `report.md`, Obsidian ingest) and was therefore
+installed **side by side** under the name `watch-editor` so `/watch` keeps working.
+
+- Clone: `claude-watch/` (git, origin `taoufik123-collab/claude-watch`, main)
+- Installed copy: `%USERPROFILE%\.claude\skills\watch-editor`
+- Windows fixes: frontmatter `name: watch-editor`; every `python3` command in
+  SKILL.md and in the user-facing hints of `setup.py` / `watch.py` / `whisper.py`
+  now says `python` (the `python3` Store stub cannot run the script)
+- Patch record: `patches/claude-watch-windows.patch`
+
+Verified: `scripts/watch.py .verify/pirate/pirate.mp4 --intent "..." --no-whisper`
+extracted 41 scene-aware frames and wrote `report.md` with its 10 pending-fill
+markers. `setup.py --check` exits **3** only because no `GROQ_API_KEY` /
+`OPENAI_API_KEY` is set in `~/.config/watch/.env`; captions still cover most
+public videos, and `--no-whisper` keeps the run frames-only.
+
+Tooling already present: `yt-dlp` 2026.08.19, `ffprobe` 8.1.
+
