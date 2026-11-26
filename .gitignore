@@ -19,3 +19,8 @@ claude-watch/
 
 # Throwaway verification renders and download helper scripts
 .verify/
+
+# Hypit clone (installed globally; re-clonable)
+hypit/
+hypit-demo/.hypit/
+hypit-demo/hypit.runtime.json

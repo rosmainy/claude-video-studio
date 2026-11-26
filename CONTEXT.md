@@ -105,3 +105,33 @@ public videos, and `--no-whisper` keeps the run frames-only.
 
 Tooling already present: `yt-dlp` 2026.08.19, `ffprobe` 8.1.
 
+## Third bundle: Hypit (installed, not yet render-verified)
+
+Installed at the user's request ("clone viral videos" workflow). Note Snyk rated the
+skill **High Risk** in the skills.sh assessment; the skill runs with full agent
+permissions and drives an npm executable.
+
+| Part | State |
+|---|---|
+| Skill | `~/.claude/skills/hypit` via `npx skills add hypit-ai/hypit -g --agent claude-code --yes` (71 files) |
+| Executable | `@hypit/hypit@0.3.5` installed globally (`%APPDATA%\npm`) |
+| Project | `hypit-demo/` with `package.json` → `"hypit": { "project": true }` |
+| Runtime Profile | `hypit-demo/hypit.runtime.json` — endpoints `hypihub.default` (needs login/credits), `media.local`, `html.local`, `image.opencv.local` |
+| Programs | `hypit programs prepare` ✅ (FFmpeg/FFprobe/OpenCV via uv) |
+| Browsers | capture Chrome for Testing 153 (`~/.cache/puppeteer`) + html headless shell 152 (`~/.cache/hypit/html-rasterizer`) ✅ |
+| `hypit doctor` | ✅ 0 diagnostics |
+| **Build of a video** | ❌ not verified yet |
+
+Why the build is unverified: authoring a `.svml` needs the package vocabulary
+(`hypit vocabulary <pkg>`), and the packages that produce a *video* VisualTrack from a
+local file are not obvious — `@hypit/media` only publishes byte Artifacts, `@hypit/film`
+assembles tracks, `@hypit/caption-fine` yields caption tracks, and
+`@hypit/composition`/`@hypit/html-program` declare no markup. The repo's ready-made
+examples (`hypit/examples/semantic-composition` etc.) expect a built monorepo
+(`pnpm build:public-types`) before `hypit build chat.svrun --follow` will run.
+
+Legal note kept for future work: use Hypit to rebuild a viral video's *structure*
+(new footage/captions), not to download-and-reupload someone else's video —
+Content ID, DMCA and YouTube ToS all apply.
+
+
