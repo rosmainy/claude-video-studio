@@ -139,18 +139,56 @@ node hypit/bin/hypit.mjs get <build> --output final.video --to <path>
 Result `.verify/chat-example.mp4`: **540×960, 30 fps, h264 + aac, exactly 8.000000 s,
 81,334 bytes**. Build id `bld_20261126T110156612Z_22DFE66519`.
 
-### What local video authoring still needs
+### What local video authoring needs (solved)
 
-To place a real mp4 (e.g. `.verify/pirate/pirate.mp4`) in a Source, `@hypit/visual-track`
-`<Clip media=…>` wants a `SynchronizedMedia` from a preparation step, not the raw
-`<media:Video>` byte Artifact — `@hypit/media` only publishes bytes, `@hypit/film`
-assembles tracks, `@hypit/caption-fine` yields caption tracks, and
-`@hypit/composition`/`@hypit/html-program` declare no markup. That preparation step is
-the next thing to work out.
+The missing step is `@hypit/media-operations#Normalize`: `<media:Video>` only publishes raw
+bytes, and `Normalize` inspects those bytes and republishes them as `SynchronizedMedia`
+(`.media`), a local domain (`.domain`) and a length (`.extent`). Visual and Audio tracks
+then place that normalized media. `hypit-demo/reel.svml` is the working minimal template:
+
+```svml
+<media:Video id="source" src="./assets/<clip>.mp4"/>
+<mediaop:Normalize id="prepared" source={source} clock={clock}
+  video="primary-moving" audio="default" span-authority="video"/>
+<time:Timeline id="program" clock={clock} end="show.end">
+  <time:Window id="show" from="start" for="10s"/>   <!-- or for={prepared.extent} -->
+</time:Timeline>
+<audio:Track id="sound" timeline={program.timeline}>
+  <audio:Clip id="source-sound" source={prepared.media} during={program.show}/>
+</audio:Track>
+<visual:Track id="picture" timeline={program.timeline}>
+  <visual:Clip id="source-picture" media={prepared.media} during={program.show}
+    frame={full} z="10" fit="cover"/>
+</visual:Track>
+```
+
+`frame` comes from `@hypit/timeline-author` — actually from `@hypit/spatial`'s `Frame`
+element (`<space:Frame id="full" within={canvas.bounds} left="0%" …/>`); in that package
+`Canvas` publishes `.canvas` and `.bounds`.
+
+### Verified local-media build (2026-11-26)
+
+```powershell
+cd hypit-demo
+hypit check reel.svml     # ✓ valid, 17 outputs
+hypit plan  reel.svrun    # 5 local requests incl. inspect-media + normalize-media
+hypit build reel.svrun --follow
+hypit get <build> --output final.video --to <path>
+```
+
+Result `.verify/local-reel.mp4`: **1080×1920, 30 fps, h264 + aac 48 kHz stereo, exactly
+10.000000 s, 3.91 MB**, rendered in **1 m 50 s** (300 frames, 2 rasterizer workers),
+mean luma 135 (real picture, not a blank frame), and **SSIM 0.967 against the source
+footage** — the pirate reel really does travel through Hypit's normalize → rasterize →
+mux pipeline with no paid model. Build id `bld_20261126T114239450Z_FFF838BF9A`.
+
+Windows gotcha: write `hypit.runtime.json` without a BOM — PowerShell 5.1's
+`Set-Content -Encoding utf8` adds one and the CLI fails with `Unexpected token '\ufeff'`.
 
 Legal note kept for future work: use Hypit to rebuild a viral video's *structure*
 (new footage/captions), not to download-and-reupload someone else's video —
 Content ID, DMCA and YouTube ToS all apply.
+
 
 
 

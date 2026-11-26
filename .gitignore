@@ -24,3 +24,6 @@ claude-watch/
 hypit/
 hypit-demo/.hypit/
 hypit-demo/hypit.runtime.json
+
+# Hypit demo media (68 MB copy of the verification reel)
+hypit-demo/assets/

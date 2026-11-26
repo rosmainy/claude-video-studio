@@ -1,0 +1,41 @@
+<?svml using="@hypit/markup@1"?>
+
+<svml>
+  <import as="audio" from="@hypit/audio-track@1"/>
+  <import as="visual" from="@hypit/visual-track@1"/>
+  <import as="mediaop" from="@hypit/media-operations@1"/>
+  <import as="media" from="@hypit/media@1"/>
+  <import as="time" from="@hypit/timeline-author@1"/>
+  <import as="space" from="@hypit/spatial@1"/>
+  <import as="film" from="@hypit/film@1"/>
+  <import as="html" from="@hypit/html-video@1"/>
+  <import as="look" source="./reel.svs"/>
+
+  <space:Canvas id="canvas" width="1080" height="1920"/>
+  <time:Clock id="clock" frame-rate="30"/>
+  <space:Frame id="full" within={canvas.bounds}
+    left="0%" top="0%" right="100%" bottom="100%"/>
+
+  <media:Video id="source" src="./assets/pirate.mp4"/>
+  <mediaop:Normalize id="prepared" source={source} clock={clock}
+    video="primary-moving" audio="default" span-authority="video"/>
+
+  <time:Timeline id="program" clock={clock} end="show.end">
+    <time:Window id="show" from="start" for="10s"/>
+  </time:Timeline>
+
+  <audio:Track id="sound" timeline={program.timeline}>
+    <audio:Clip id="source-sound" source={prepared.media} during={program.show}/>
+  </audio:Track>
+  <visual:Track id="picture" timeline={program.timeline}>
+    <visual:Clip id="source-picture" media={prepared.media} during={program.show}
+      frame={full} z="10" fit="cover"/>
+  </visual:Track>
+
+  <film:Film id="main" canvas={canvas.canvas} timeline={program.timeline}
+    appearance={look.film.main}>
+    <film:Track source={picture.visual}/>
+    <film:Track source={sound.audio}/>
+  </film:Film>
+  <html:Video id="final" composition={main.composition} timeline={program.timeline}/>
+</svml>
