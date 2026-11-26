@@ -1,0 +1,83 @@
+# CONTEXT — claude-video-studio
+
+Last updated: 2026-11-26
+
+## Session goal
+
+Determine whether this workspace could produce a short video, then install the
+`artemnovitckii/claude-animation-skills` bundle so `/graph`, `/stick-figure` and the
+other animation skills work on this Windows machine.
+
+## Environment facts (verified this session)
+
+| Item | State |
+|---|---|
+| Network | Working. `curl.exe` fails TLS (Schannel) but Node `fetch`, `git` and `npm` all reach the internet |
+| Node / npm | v25.8.0 / 11.11.0 |
+| ffmpeg / ffprobe | 8.1 (Gyan build, WinGet) |
+| Python | 3.11.9 (WindowsApps) |
+| Chrome / Edge | 158 / present |
+| Git Bash | `C:\Program Files\Git\bin\bash.exe` |
+| DSH sandbox | file policy now `danger-full-access`; approval prompts disabled |
+
+## What was installed
+
+1. **Repo clone**: `claude-animation-skills/` (this workspace) — 11 skills in `skills/`.
+2. **Shared kit**: copied to `%USERPROFILE%\.claude\kit\`
+   - `node_modules/` = three 0.169.0 + playwright 1.49.1 + @fontsource/montserrat
+   - `vendor/gsap.min.js` (3.12.5, fetched via Node because curl TLS fails)
+   - `fonts/` (Inter, Inter Tight, JetBrains Mono, Poppins, Lora, Pixelify)
+   - `.venv/Scripts/python.exe` = numpy, scipy, soundfile, kokoro-onnx, sherpa-onnx
+   - `models/` = kokoro-v1.0.onnx (310 MB), voices-v1.0.bin (27 MB),
+     sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 (encoder.int8.onnx 622 MB)
+3. **Skills**: all 11 copied into `%USERPROFILE%\.claude\skills\` (they already existed;
+   this refreshed them from the clone).
+4. **Playwright Chromium** headless shell installed to
+   `%LOCALAPPDATA%\ms-playwright\chromium_headless_shell-1148`.
+5. **HyperFrames CLI** verified runnable: `npx hyperframes@0.8.34` (pinned by `kit/anim.py`).
+
+## Windows patches applied (both the clone and `~/.claude` copies)
+
+Repo upstream assumes macOS/Linux. Four edits were needed:
+
+| File | Problem | Fix |
+|---|---|---|
+| `kit/anim.py` `hyperframes()` | `subprocess.run(['npx', ...])` → `FileNotFoundError`; Windows cannot CreateProcess `npx.cmd` | new `_npx()` helper resolves via `shutil.which` and runs `.cmd`/`.bat` through `cmd /c` |
+| `kit/anim.py` `hyperframes()`, `duration()` | reader thread crashed with `UnicodeDecodeError` (cp1252 vs UTF-8 output), leaving `stdout=None` | subprocess calls now pass `encoding='utf-8', errors='replace'` |
+| `skills/stick-figure/engine/make.sh` | `PY="$KIT/.venv/bin/python"` missing on Windows | falls back to `$KIT/.venv/Scripts/python.exe` |
+| `skills/stick-figure/engine/make.sh` | ffmpeg concat list wrote POSIX `$PWD`, unopenable by Windows ffmpeg | uses `cygpath -m` for a `C:/...` path |
+| `skills/{stick-figure,zach-d-films}/SKILL.md` | same venv path assumption in the "First use" snippet | documents the `Scripts/` fallback |
+
+## Verified working
+
+| Test | Result |
+|---|---|
+| `/graph` (2D, GSAP) | `.verify/graph-spec.mp4` — 4.0 s, 151 KB, rendered in 14 s |
+| `/breakdown` (3D, three.js) | `.verify/breakdown-spec.mp4` — 4.2 s, 2.2 MB, rendered in 1 m 49 s |
+| Kokoro TTS | 2-line script → 4.43 s voiceover + per-line wavs |
+| Parakeet word alignment | 13 words timestamped from the TTS take |
+| `/stick-figure` full reel | `.verify/pirate/pirate.mp4` — 37.3 s, 1080x1920, 30 fps, h264+aac, 68.4 MB; 121/121 words matched |
+
+## Not yet verified
+
+- `/zach-d-films` engine (WebGL, Playwright) — not run; shares Playwright + models with
+  `/stick-figure`, so expect it to work.
+- ElevenLabs path (`ELEVENLABS_API_KEY`) — untested, optional.
+- The original `claude-video-studio` 30 s/16:9 project (`index.html` + `compositions/`)
+  has **not** been rendered. Its `assets/audio/*` files are 0 bytes, so it is silent
+  until narration/music are supplied.
+
+## Verified working (final)
+
+## How to use later
+
+```powershell
+# quick skill: write a spec json, then build (1080x1920, 30 fps)
+python "$env:USERPROFILE\.claude\skills\graph\build.py" .\spec.json
+
+# engine reel (needs Git Bash)
+& 'C:\Program Files\Git\bin\bash.exe' -lc 'bash ~/.claude/skills/stick-figure/engine/make.sh ~/reels/pirate'
+```
+
+Output lands next to the spec file: `<name>.mp4` plus `<name>.sheet.jpg`
+(contact sheet with the Instagram safe area marked in red).
