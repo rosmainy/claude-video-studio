@@ -105,7 +105,7 @@ public videos, and `--no-whisper` keeps the run frames-only.
 
 Tooling already present: `yt-dlp` 2026.08.19, `ffprobe` 8.1.
 
-## Third bundle: Hypit (installed, not yet render-verified)
+## Third bundle: Hypit (installed, render verified 2026-11-26)
 
 Installed at the user's request ("clone viral videos" workflow). Note Snyk rated the
 skill **High Risk** in the skills.sh assessment; the skill runs with full agent
@@ -120,18 +120,37 @@ permissions and drives an npm executable.
 | Programs | `hypit programs prepare` ✅ (FFmpeg/FFprobe/OpenCV via uv) |
 | Browsers | capture Chrome for Testing 153 (`~/.cache/puppeteer`) + html headless shell 152 (`~/.cache/hypit/html-rasterizer`) ✅ |
 | `hypit doctor` | ✅ 0 diagnostics |
-| **Build of a video** | ❌ not verified yet |
+| **Video build** | ✅ **verified** — see below |
 
-Why the build is unverified: authoring a `.svml` needs the package vocabulary
-(`hypit vocabulary <pkg>`), and the packages that produce a *video* VisualTrack from a
-local file are not obvious — `@hypit/media` only publishes byte Artifacts, `@hypit/film`
+### Verified build (no paid model, fully local)
+
+`hypit/` is a shallow clone of `hypit-ai/hypit` used as a fixture source:
+`pnpm install` (26.6 s, pnpm 10.33.0) → `pnpm build:public-types` → `pnpm --filter
+@example/chat-scene build`. Fixture additions to the clone: `package.json`
+(`hypit.project: true`) and `.hypit/runtime` in `examples/semantic-composition`.
+
+```powershell
+node hypit/bin/hypit.mjs check chat.svml          # ✓ Source is valid, 11 outputs
+node hypit/bin/hypit.mjs plan  chat.svrun         # 3 local requests, no Provider charge
+node hypit/bin/hypit.mjs build chat.svrun --follow # 240 frames, ~20 s
+node hypit/bin/hypit.mjs get <build> --output final.video --to <path>
+```
+
+Result `.verify/chat-example.mp4`: **540×960, 30 fps, h264 + aac, exactly 8.000000 s,
+81,334 bytes**. Build id `bld_20261126T110156612Z_22DFE66519`.
+
+### What local video authoring still needs
+
+To place a real mp4 (e.g. `.verify/pirate/pirate.mp4`) in a Source, `@hypit/visual-track`
+`<Clip media=…>` wants a `SynchronizedMedia` from a preparation step, not the raw
+`<media:Video>` byte Artifact — `@hypit/media` only publishes bytes, `@hypit/film`
 assembles tracks, `@hypit/caption-fine` yields caption tracks, and
-`@hypit/composition`/`@hypit/html-program` declare no markup. The repo's ready-made
-examples (`hypit/examples/semantic-composition` etc.) expect a built monorepo
-(`pnpm build:public-types`) before `hypit build chat.svrun --follow` will run.
+`@hypit/composition`/`@hypit/html-program` declare no markup. That preparation step is
+the next thing to work out.
 
 Legal note kept for future work: use Hypit to rebuild a viral video's *structure*
 (new footage/captions), not to download-and-reupload someone else's video —
 Content ID, DMCA and YouTube ToS all apply.
+
 
 
