@@ -1,0 +1,10 @@
+{
+  "id": "sumankolamjaga/claude-video-render",
+  "title": "claude-video-render",
+  "code_file": "kaggle_render.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true
+}
