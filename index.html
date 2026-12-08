@@ -83,26 +83,19 @@
     <!-- Each scene loads its own timeline via window.__timelines["scene-id"] -->
 
     <!-- Scene 1: Hook/Intro (0-3s) -->
-    <div class="scene-host" id="scene-hook" data-composition-id="hook" data-track-kind="graphics"></div>
+    <div class="scene-host" id="scene-hook" data-track-kind="graphics"></div>
 
     <!-- Scene 2: Main Content (3-20s) -->
-    <div class="scene-host" id="scene-main" data-composition-id="main" data-track-kind="graphics"></div>
+    <div class="scene-host" id="scene-main" data-track-kind="graphics"></div>
 
     <!-- Scene 3: CTA/Outro (20-30s) -->
-    <div class="scene-host" id="scene-cta" data-composition-id="cta" data-track-kind="graphics"></div>
+    <div class="scene-host" id="scene-cta" data-track-kind="graphics"></div>
 
     <!-- Captions track -->
-    <div class="scene-host" id="scene-captions" data-composition-id="captions" data-track-kind="captions"></div>
+    <div class="scene-host" id="scene-captions" data-track-kind="captions"></div>
 
     <!-- Audio: Narration -->
-    <audio id="audio-narration" src="assets/audio/narration.wav" data-start="0" data-duration="28" data-has-audio="true"></audio>
-
-    <!-- Audio: Background music -->
-    <audio id="audio-music" src="assets/audio/music.mp3" data-start="0" data-duration="30" data-has-audio="true" loop></audio>
-
-    <!-- Audio: SFX -->
-    <audio id="audio-sfx" src="assets/audio/sfx.mp3" data-start="0" data-duration="30" data-has-audio="true"></audio>
-  <div style="position: absolute; left: 0px; top: 0px; width: 1920px; height: 1080px; z-index: 1" data-height="1080" data-width="1920" data-track-index="1" data-playback-start="0" data-duration="10" data-start="0" data-composition-src="scenes/cta-silent/index.html" data-composition-id="cta-silent" data-hf-id="hf-b98f388b-e682-43d1-8c6e-78a7ce5e13e4" class="clip" id="cta-silent"></div></div>
+    <audio id="audio-narration" src="assets/audio/narration.wav" data-start="0" data-duration="30" data-has-audio="true"></audio>
 
   <!-- GSAP (bundled by HyperFrames) -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -110,24 +103,34 @@
 
   <!-- Scene compositions loaded as modules -->
   <script type="module">
-    import { initHook, timelineHook } from './compositions/hook.js';
-    import { initMain, timelineMain } from './compositions/main.js';
-    import { initCta, timelineCta } from './compositions/cta.js';
-    import { initCaptions, timelineCaptions } from './compositions/captions.js';
+    import { initHook } from './compositions/hook.js';
+    import { initMain } from './compositions/main.js';
+    import { initCta } from './compositions/cta.js';
+    import { initCaptions } from './compositions/captions.js';
 
-    // Initialize each scene's timeline
-    initHook();
-    initMain();
-    initCta();
-    initCaptions();
+    // One master timeline for the whole film. Scenes are added at their
+    // SPEC.md start times; captions keep their absolute times (added at 0).
+    const rootTl = gsap.timeline({ paused: true });
 
-    // Register timelines on window.__timelines for HyperFrames coordination
-    // This allows HyperFrames to know about composition timelines
-    window.__timelines = window.__timelines || {};
-    window.__timelines['hook'] = timelineHook;
-    window.__timelines['main'] = timelineMain;
-    window.__timelines['cta'] = timelineCta;
-    window.__timelines['captions'] = timelineCaptions;
+    initHook(rootTl, 0);
+    initMain(rootTl, 3);
+    initCta(rootTl, 20);
+    initCaptions(rootTl, 0);
+
+    // Hide every scene outside its window (opacity, not visibility).
+    rootTl.set('#scene-hook', { opacity: 1 }, 0);
+    rootTl.set('#scene-hook', { opacity: 0 }, 3);
+    rootTl.set('#scene-main', { opacity: 0 }, 0);
+    rootTl.set('#scene-main', { opacity: 1 }, 3);
+    rootTl.set('#scene-main', { opacity: 0 }, 20);
+    rootTl.set('#scene-cta', { opacity: 0 }, 0);
+    rootTl.set('#scene-cta', { opacity: 1 }, 20);
+    rootTl.set('#scene-captions', { opacity: 0 }, 0);
+    rootTl.set('#scene-captions', { opacity: 1 }, 0.5);
+    rootTl.set('#scene-captions', { opacity: 0 }, 28);
+
+    // The root composition owns the only timeline HyperFrames renders.
+    window.__timelines = { root: rootTl };
   </script>
 </body>
 </html>

@@ -5,14 +5,14 @@
 
 let timelineMain = null;
 
-export function initMain() {
+export function initMain(parent = null, offset = 0) {
   const host = document.getElementById('scene-main');
   if (!host) return;
 
   host.innerHTML = `
     <template>
       <style>
-        #root { width: 100%; height: 100%; position: relative; }
+        .scene-host #root { width: 100%; height: 100%; background: transparent; position: relative; }
         .main-bg { position: absolute; inset: 0; background: var(--bg-dark); }
         .skill-card { position: absolute; width: 520px; height: 720px; background: var(--bg-card); border: 1px solid rgba(148,163,184,0.1); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .skill-number { font-size: 120px; font-weight: 800; color: var(--brand-primary); opacity: 0.15; line-height: 1; margin-bottom: -40px; }
@@ -161,8 +161,15 @@ export function initMain() {
     }, 4);
   });
 
-  window.__timelines = window.__timelines || {};
-  window.__timelines['main'] = tl;
+  if (parent) {
+    parent.add(tl, offset);
+    // A paused child timeline does not follow a paused parent's playhead,
+    // so leave the child running and let the root timeline drive it.
+    tl.play();
+  } else {
+    window.__timelines = window.__timelines || {};
+    window.__timelines['main'] = tl;
+  }
 
   timelineMain = tl;
 

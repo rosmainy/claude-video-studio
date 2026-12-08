@@ -5,19 +5,19 @@
 
 let timelineHook = null;
 
-export function initHook() {
+export function initHook(parent = null, offset = 0) {
   const host = document.getElementById('scene-hook');
   if (!host) return;
 
   host.innerHTML = `
     <template>
       <style>
-        #root { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .scene-host #root { width: 100%; height: 100%; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .hook-bg { position: absolute; inset: 0; background: linear-gradient(135deg, var(--bg-dark) 0%, #1e1b4b 100%); }
-        .hook-title { font-size: clamp(48px, 5vw, 96px); font-weight: 800; line-height: 1.1; text-align: center; max-width: 90%; z-index: 10; }
+        .hook-title { position: relative; font-size: clamp(48px, 5vw, 96px); font-weight: 800; line-height: 1.1; text-align: center; max-width: 90%; z-index: 10; }
         .hook-title .accent { color: var(--brand-accent); }
-        .hook-subtitle { font-size: clamp(20px, 2.5vw, 32px); color: var(--text-secondary); margin-top: 16px; max-width: 80%; text-align: center; z-index: 10; }
-        .hook-underline { width: 120px; height: 4px; background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent)); border-radius: 2px; margin-top: 24px; z-index: 10; transform-origin: left; }
+        .hook-subtitle { position: relative; font-size: clamp(20px, 2.5vw, 32px); color: var(--text-secondary); margin-top: 16px; max-width: 80%; text-align: center; z-index: 10; }
+        .hook-underline { position: relative; width: 120px; height: 4px; background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent)); border-radius: 2px; margin-top: 24px; z-index: 10; transform-origin: left; }
         .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
         .particle { position: absolute; width: 4px; height: 4px; background: var(--brand-accent); border-radius: 50%; opacity: 0; }
       </style>
@@ -79,28 +79,41 @@ export function initHook() {
     ease: 'power2.out'
   }, 1.5);
 
-  // Particle burst
+  // Particle burst (seeded so renders are deterministic)
   const particlesContainer = root.querySelector('#particles');
+  let seed = 20261126;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
   for (let i = 0; i < 30; i++) {
     const particle = document.createElement('div');
     particle.className = 'particle';
-    particle.style.left = Math.random() * 100 + '%';
-    particle.style.top = Math.random() * 100 + '%';
+    particle.style.left = rand() * 100 + '%';
+    particle.style.top = rand() * 100 + '%';
     particlesContainer.appendChild(particle);
 
     tl.to(particle, {
-      x: (Math.random() - 0.5) * 400,
-      y: (Math.random() - 0.5) * 400,
-      scale: Math.random() * 2 + 0.5,
+      x: (rand() - 0.5) * 400,
+      y: (rand() - 0.5) * 400,
+      scale: rand() * 2 + 0.5,
       opacity: [0, 1, 0],
       duration: 1.5,
       ease: 'power2.out'
-    }, Math.random() * 0.5);
+    }, rand() * 0.5);
   }
 
-  // Register timeline
-  window.__timelines = window.__timelines || {};
-  window.__timelines['hook'] = tl;
+  // Add to the root timeline when hosted there; otherwise self-register
+  // (used by the standalone scene previews in scenes/).
+  if (parent) {
+    parent.add(tl, offset);
+    // A paused child timeline does not follow a paused parent's playhead,
+    // so leave the child running and let the root timeline drive it.
+    tl.play();
+  } else {
+    window.__timelines = window.__timelines || {};
+    window.__timelines['hook'] = tl;
+  }
 
   timelineHook = tl;
 

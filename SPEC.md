@@ -76,16 +76,18 @@
 
 ### Narration Script (Bahasa Malaysia)
 ```
-[0.5-2.5s] Top 3 skills untuk cipta video dengan Claude
-[3-5s] Semua percuma, open source, dan plug terus ke Claude Code
-[5.5-8s] Nombor satu: FFmpeg Skill — editor video penuh dalam Claude
-[8.5-11s] Dia potong, tambah caption, reframe untuk Shorts, semak kerja sendiri
-[11.5-14s] Nombor dua: Design to Motion — tukar reka bentuk datar jadi animated MP4
-[14.5-17s] Nombor tiga: Voice Studio — 88 ribu bintang GitHub, klon suara dan dub video
-[17.5-20s] Editor, motion designer, voice actor — tiga skill, zero ringgit
-[21-24s] Mulakan bina video hari ini — link di description
-[24.5-28s] Dibina dengan HyperFrames, Claude Code, dan VoiceStudio
+[0.50-2.73s] Tiga skill video Claude
+[3.13-5.51s] Percuma dan sumber terbuka
+[5.91-9.05s] Satu: FFmpeg, editor video
+[9.45-12.57s] Potong, kapsyen, ubah saiz
+[12.97-16.02s] Dua: reka bentuk jadi animasi
+[16.42-19.80s] Tiga: Voice Studio, klon suara
+[20.20-22.77s] Tiga skill, sifar ringgit
+[23.17-25.48s] Mula bina video hari ini
+[25.88-28.40s] Pautan ada di ruangan penerangan
 ```
+
+Narration: 9 ayat, 24.70s teks dalam video 30.00s (edge-tts `ms-MY-YasminNeural`, +30%).
 
 ## Technical Requirements
 

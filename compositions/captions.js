@@ -5,27 +5,27 @@
 
 let timelineCaptions = null;
 
-export function initCaptions() {
+export function initCaptions(parent = null, offset = 0) {
   const host = document.getElementById('scene-captions');
   if (!host) return;
 
   // Caption data: { start, end, text }
   const captions = [
-    { start: 0.5, end: 2.5, text: "Top 3 skills untuk cipta video dengan Claude" },
-    { start: 3, end: 5, text: "Semua percuma, open source, dan plug terus ke Claude Code" },
-    { start: 5.5, end: 8, text: "Nombor satu: FFmpeg Skill — editor video penuh dalam Claude" },
-    { start: 8.5, end: 11, text: "Dia potong, tambah caption, reframe untuk Shorts, semak kerja sendiri" },
-    { start: 11.5, end: 14, text: "Nombor dua: Design to Motion — tukar reka bentuk datar jadi animated MP4" },
-    { start: 14.5, end: 17, text: "Nombor tiga: Voice Studio — 88 ribu bintang GitHub, klon suara dan dub video" },
-    { start: 17.5, end: 20, text: "Editor, motion designer, voice actor — tiga skill, zero ringgit" },
-    { start: 21, end: 24, text: "Mulakan bina video hari ini — link di description" },
-    { start: 24.5, end: 28, text: "Dibina dengan HyperFrames, Claude Code, dan VoiceStudio" }
+    { start: 0.5, end: 2.73, text: "Tiga skill video Claude" },
+    { start: 3.13, end: 5.51, text: "Percuma dan sumber terbuka" },
+    { start: 5.91, end: 9.05, text: "Satu: FFmpeg, editor video" },
+    { start: 9.45, end: 12.57, text: "Potong, kapsyen, ubah saiz" },
+    { start: 12.97, end: 16.02, text: "Dua: reka bentuk jadi animasi" },
+    { start: 16.42, end: 19.8, text: "Tiga: Voice Studio, klon suara" },
+    { start: 20.2, end: 22.77, text: "Tiga skill, sifar ringgit" },
+    { start: 23.17, end: 25.48, text: "Mula bina video hari ini" },
+    { start: 25.88, end: 28.4, text: "Pautan ada di ruangan penerangan" }
   ];
 
   host.innerHTML = `
     <template>
       <style>
-        #root { width: 100%; height: 100%; position: relative; pointer-events: none; }
+        .scene-host #root { width: 100%; height: 100%; background: transparent; position: relative; pointer-events: none; }
         .caption-line {
           position: absolute;
           left: 50%;
@@ -87,8 +87,15 @@ export function initCaptions() {
     }, c.end - 0.2);
   });
 
-  window.__timelines = window.__timelines || {};
-  window.__timelines['captions'] = tl;
+  if (parent) {
+    parent.add(tl, offset);
+    // A paused child timeline does not follow a paused parent's playhead,
+    // so leave the child running and let the root timeline drive it.
+    tl.play();
+  } else {
+    window.__timelines = window.__timelines || {};
+    window.__timelines['captions'] = tl;
+  }
 
   timelineCaptions = tl;
 

@@ -5,21 +5,21 @@
 
 let timelineCta = null;
 
-export function initCta() {
+export function initCta(parent = null, offset = 0) {
   const host = document.getElementById('scene-cta');
   if (!host) return;
 
   host.innerHTML = `
     <template>
       <style>
-        #root { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .scene-host #root { width: 100%; height: 100%; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
         .cta-bg { position: absolute; inset: 0; background: linear-gradient(135deg, var(--bg-dark) 0%, #1e1b4b 100%); }
-        .cta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 40px; }
+        .cta-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-bottom: 40px; }
         .cta-item { text-align: center; }
         .cta-icon { font-size: 48px; margin-bottom: 16px; }
         .cta-label { font-size: 20px; color: var(--text-secondary); }
         .cta-value { font-size: 32px; font-weight: 700; color: var(--brand-accent); margin-top: 4px; }
-        .cta-main { text-align: center; max-width: 800px; }
+        .cta-main { position: relative; text-align: center; max-width: 800px; }
         .cta-headline { font-size: clamp(36px, 4vw, 64px); font-weight: 800; line-height: 1.2; margin-bottom: 24px; }
         .cta-headline .highlight { color: var(--brand-accent); }
         .cta-subtext { font-size: 24px; color: var(--text-secondary); margin-bottom: 40px; }
@@ -27,7 +27,7 @@ export function initCta() {
         .cta-btn { padding: 16px 40px; border-radius: 12px; font-size: 20px; font-weight: 600; text-decoration: none; transition: transform 0.2s; }
         .cta-btn.primary { background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); color: white; }
         .cta-btn.secondary { background: transparent; border: 2px solid var(--brand-primary); color: var(--brand-primary); }
-        .cta-footer { margin-top: 60px; font-size: 16px; color: var(--text-muted); }
+        .cta-footer { position: relative; margin-top: 60px; font-size: 16px; color: var(--text-muted); }
         .cta-footer a { color: var(--brand-secondary); text-decoration: none; }
       </style>
       <div id="root">
@@ -140,8 +140,15 @@ export function initCta() {
     repeat: 3
   }, 3);
 
-  window.__timelines = window.__timelines || {};
-  window.__timelines['cta'] = tl;
+  if (parent) {
+    parent.add(tl, offset);
+    // A paused child timeline does not follow a paused parent's playhead,
+    // so leave the child running and let the root timeline drive it.
+    tl.play();
+  } else {
+    window.__timelines = window.__timelines || {};
+    window.__timelines['cta'] = tl;
+  }
 
   timelineCta = tl;
 
